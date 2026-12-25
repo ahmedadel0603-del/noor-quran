@@ -29,5 +29,5 @@ jobs:
         run: |
           set -euo pipefail
           cp /tmp/noor-quran-2.4.0.apk /tmp/noor-quran-2.3.apk
-          gh release upload v2.4.0 /tmp/noor-quran-2.4.0.apk --clobber
-          gh release upload v2.3 /tmp/noor-quran-2.3.apk --clobber
+          gh release upload -R ahmedadel0603-del/noor-quran v2.4.0 /tmp/noor-quran-2.4.0.apk --clobber
+          gh release upload -R ahmedadel0603-del/noor-quran v2.3 /tmp/noor-quran-2.3.apk --clobber
