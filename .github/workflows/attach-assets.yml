@@ -3,7 +3,7 @@ name: attach-apk-assets
 on:
   push:
     paths:
-      - 'dist/**'
+      - '.github/workflows/attach-assets.yml'
   workflow_dispatch:
 
 permissions:
@@ -13,11 +13,21 @@ jobs:
   attach:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Attach APK files to releases
+      - name: Download APK from the build link
+        run: |
+          curl -sSL --retry 3 -o /tmp/noor-quran-2.4.0.apk "https://muse.ai/files/1593476467172993/1515038950549373/4fg2gs67ts6ohts4an52l04l/noor-quran-2.4.0.apk"
+      - name: Verify size and checksum
+        run: |
+          set -euo pipefail
+          size=$(stat -c%s /tmp/noor-quran-2.4.0.apk)
+          echo "size=$size"
+          test "$size" = "10466783"
+          echo "c40c56eb17f4cdb3b9b4194fdcae9393274442953ddc5d376571980844bbd792  /tmp/noor-quran-2.4.0.apk" | sha256sum -c -
+      - name: Attach APK to both releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp dist/noor-quran-2.4.0.apk /tmp/noor-quran-2.3.apk
-          gh release upload v2.4.0 dist/noor-quran-2.4.0.apk --clobber
+          set -euo pipefail
+          cp /tmp/noor-quran-2.4.0.apk /tmp/noor-quran-2.3.apk
+          gh release upload v2.4.0 /tmp/noor-quran-2.4.0.apk --clobber
           gh release upload v2.3 /tmp/noor-quran-2.3.apk --clobber
